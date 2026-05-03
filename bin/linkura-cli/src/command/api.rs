@@ -23,6 +23,8 @@ pub enum Commands {
     ArchiveWithStation(ArgsArchiveWithStation),
     #[command(about = t!("linkura.command.api.subcommand.archive_with_station_details.about").to_string())]
     ArchiveWithStationDetails(ArgsArchiveWithStationDetails),
+    #[command(about = t!("linkura.command.api.subcommand.grand_prix_ranking.about").to_string())]
+    GrandPrixRanking(ArgsGrandPrixRanking),
 }
 
 #[derive(Debug, Clone, ClapArgs)]
@@ -49,6 +51,14 @@ pub struct ArgsArchiveWithStation {
 pub struct ArgsArchiveWithStationDetails {
     #[clap(short('i'), long = "id", value_name = "ID", help = t!("linkura.command.api.subcommand.archive_details.args.id.about").to_string())]
     pub id: String,
+}
+
+#[derive(Debug, Clone, ClapArgs)]
+pub struct ArgsGrandPrixRanking {
+    #[clap(short('i'), long = "id", value_name = "ID", help = t!("linkura.command.api.subcommand.grand_prix_ranking.args.id.about").to_string())]
+    pub id: i32,
+    #[clap(short('t'), long = "type", value_name = "RANKING TYPE", help = t!("linkura.command.api.subcommand.grand_prix_ranking.args.type.about").to_string())]
+    pub ranking_type: i32,
 }
 
 pub async fn run(ctx: &Global, args: &ArgsAPI) -> Result<()> {
@@ -137,6 +147,34 @@ pub async fn run(ctx: &Global, args: &ArgsAPI) -> Result<()> {
                     )
                 );
             }
+        }
+        Commands::GrandPrixRanking(ranking_args) => {
+            if save_json.is_empty() {
+                anyhow::bail!("This command only supports output to a file. --output is required.");
+            }
+            let mut request = linkura_api::model::OutQuestLiveGrandPrixGetRankingListRequest {
+                grand_prix_id: Some(ranking_args.id),
+                ranking_type: Some(ranking_args.ranking_type),
+                get_rank_type: Some(0),
+                target_rank: Some(1),
+                extra: Default::default(),
+            };
+            let first_page = api_client.raw().out_quest_live_grand_prix().get_ranking_list(&request).await?;
+            let mut result = first_page.point_rankings.expect("Failed to fetch first page of the ranking");
+            let lowest_rank = first_page.lowest_rank.unwrap_or(1000);
+            tracing::info!("{}", t!("linkura.command.api.grand_prix_ranking.fetch.overview", count = lowest_rank));
+            request.get_rank_type = Some(2);
+            let mut current_rank = 27;
+            while current_rank < lowest_rank {
+                request.target_rank = Some(current_rank);
+                let mut page = api_client.raw().out_quest_live_grand_prix().get_ranking_list(&request).await?;
+                result.append(&mut page.point_rankings.expect(&t!("linkura.command.api.grand_prix_ranking.fetch.failed", rank_from = current_rank, rank_to = current_rank + 25)));
+                tracing::info!("{}", t!("linkura.command.api.grand_prix_ranking.fetch.progress", rank_from = current_rank, rank_to = current_rank + 25));
+                current_rank += 26;
+                std::thread::sleep(std::time::Duration::from_secs(1));
+            }
+            std::fs::write(save_json, serde_json::to_string_pretty(&result)?)?;
+            tracing::info!("{}", t!("linkura.command.api.grand_prix_ranking.saved", path = save_json));
         }
     }
     Ok(())

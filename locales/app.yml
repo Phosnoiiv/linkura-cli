@@ -250,6 +250,39 @@ linkura:
             zh: "获取连线回放详情"
             ja: "With Station アーカイブ詳細を取得する"
             en: "Get With Station archive details"
+        grand_prix_ranking:
+          about:
+            zh: "获取Live Grand Prix排行榜"
+            ja: "ライブグランプリランキングを取得する"
+            en: "Get Live Grand Prix Ranking"
+          args:
+            id:
+              about:
+                zh: "Live Grand Prix ID"
+                ja: "ライブグランプリID"
+                en: "Live Grand Prix ID"
+            type:
+              about:
+                zh: "排行榜类型（20=个人战昨日积分）"
+                ja: "ランキングタイプ（20=昨日の個人戦ランキングスコア）"
+                en: "Ranking type (20=yesterday's score in personal events)"
+      grand_prix_ranking:
+        saved:
+          zh: "排行榜数据已保存到 %{path}"
+          ja: "ランキングデータを %{path} に保存しました"
+          en: "Ranking data saved to %{path}"
+        fetch.overview:
+          zh: "已获取第一页数据，排行榜总人数 %{count}"
+          ja: "1ページ目のデータを取得しました。ランキング総人数 %{count}"
+          en: "Fetched data of the first page. Total number of participants: %{count}"
+        fetch.progress:
+          zh: "已获取第%{rank_from}~%{rank_to}名数据"
+          ja: "ランキング%{rank_from}~%{rank_to}位のデータを取得しました"
+          en: "Fetched data for Rank %{rank_from}~%{rank_to}"
+        fetch.failed:
+          zh: "获取第%{rank_from}~%{rank_to}名数据失败"
+          ja: "ランキング%{rank_from}~%{rank_to}位のデータ取得に失敗しました"
+          en: "Failed to fetch data for Rank %{rank_from}~%{rank_to}"
     mcp:
       about:
         zh: "启用MCP服务器"
